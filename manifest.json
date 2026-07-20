@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Slash to Search",
+  "version": "1.0.0",
+  "description": "Press / to jump to the search field on any website.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

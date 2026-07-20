@@ -1,0 +1,32 @@
+{
+  "description": "Sites exercised against the extension. `expects` is what SHOULD happen when you press / with focus on the page body: `fallback` = our code focuses the search field; `defer` = the site's own / handler wins; `noop` = no usable search field in the initial DOM, so / is left untouched.",
+  "sites": [
+    { "name": "Home Depot", "url": "https://www.homedepot.com/", "expects": "fallback", "note": "input[type=search] header search." },
+    { "name": "eBay", "url": "https://www.ebay.com/", "expects": "fallback", "note": "input#gh-ac matched by placeholder." },
+    { "name": "Walmart", "url": "https://www.walmart.com/", "expects": "fallback", "note": "input[name=q]." },
+    { "name": "Target", "url": "https://www.target.com/", "expects": "fallback", "note": "input#search matched by id." },
+    { "name": "Amazon", "url": "https://www.amazon.com/", "expects": "fallback", "note": "input#twotabsearchtextbox." },
+    { "name": "Etsy", "url": "https://www.etsy.com/", "expects": "fallback", "note": "input#global-enhancements-search-query." },
+    { "name": "IMDb", "url": "https://www.imdb.com/", "expects": "fallback", "note": "input#suggestion-search[name=q]." },
+    { "name": "Stack Overflow", "url": "https://stackoverflow.com/", "expects": "fallback", "note": "input[name=q]." },
+    { "name": "PyPI", "url": "https://pypi.org/", "expects": "fallback", "note": "input#search; site advertises / but does not preventDefault before us, so we focus it." },
+    { "name": "GitLab", "url": "https://gitlab.com/explore", "expects": "fallback", "note": "Filter-or-search input matched by aria-label." },
+    { "name": "Twitch", "url": "https://www.twitch.tv/", "expects": "fallback", "note": "Header search input." },
+    { "name": "DuckDuckGo", "url": "https://duckduckgo.com/", "expects": "fallback", "note": "input#searchbox_input[name=q]." },
+    { "name": "Yahoo", "url": "https://www.yahoo.com/", "expects": "fallback", "note": "input#uh-sbq." },
+    { "name": "Craigslist", "url": "https://sfbay.craigslist.org/", "expects": "fallback", "note": "input placeholder 'search craigslist'." },
+    { "name": "Wikipedia", "url": "https://www.wikipedia.org/", "expects": "fallback", "note": "input#searchInput." },
+    { "name": "Google", "url": "https://www.google.com/", "expects": "fallback", "note": "Search box is a <textarea name=q>; the aria-label submit button must NOT be matched." },
+    { "name": "Bing", "url": "https://www.bing.com/", "expects": "fallback", "note": "Search box is a <textarea> (#sb_form_q)." },
+    { "name": "npm", "url": "https://www.npmjs.com/", "expects": "defer", "note": "Binds / natively and preventDefaults; we stand down." },
+    { "name": "MDN", "url": "https://developer.mozilla.org/en-US/", "expects": "defer", "note": "Binds / natively and preventDefaults." },
+    { "name": "GitHub", "url": "https://github.com/", "expects": "defer", "note": "Binds / natively." },
+    { "name": "YouTube", "url": "https://www.youtube.com/", "expects": "fallback", "note": "Does not preventDefault before us; we focus its own search_query field." },
+    { "name": "Reddit", "url": "https://www.reddit.com/", "expects": "noop", "note": "Real search is in a web component; only a zero-size input[name=q] is in the light DOM, correctly rejected. Also bot-walls automation." },
+    { "name": "CNN", "url": "https://www.cnn.com/", "expects": "noop", "note": "Search fields live in an [inert] container (modal); must be rejected so / is not swallowed." },
+    { "name": "BBC", "url": "https://www.bbc.com/", "expects": "noop", "note": "Search is a link to a separate page; no input in the DOM." },
+    { "name": "The Verge", "url": "https://www.theverge.com/", "expects": "noop", "note": "Search opens via a toggle; no input in the initial DOM." },
+    { "name": "Apple", "url": "https://www.apple.com/", "expects": "noop", "note": "Search opens an overlay; no input in the initial DOM." },
+    { "name": "Netflix", "url": "https://www.netflix.com/", "expects": "noop", "note": "Logged-out landing has no search field." }
+  ]
+}
