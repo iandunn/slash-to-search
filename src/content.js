@@ -31,6 +31,27 @@
     'file',
   ]);
 
+  // An event that starts inside a shadow tree is retargeted to the host by the
+  // time it reaches the document, so the composed path is the only way to see
+  // what the user is really typing in.
+  function eventOrigin(event) {
+    const path = event.composedPath();
+
+    return path.length > 0 ? path[0] : event.target;
+  }
+
+  // document.activeElement reports the shadow host rather than the field inside
+  // it, so descend until we reach the element that actually has focus.
+  function deepActiveElement() {
+    let active = document.activeElement;
+
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+
+    return active;
+  }
+
   function isEditableTarget(element) {
     if (!element) {
       return false;
@@ -58,7 +79,9 @@
     }
 
     // An inert ancestor (e.g. a search modal that hasn't been opened) keeps the
-    // field laid out but unfocusable, so focus() would silently fail.
+    // field laid out but unfocusable, so focus() would silently fail. closest()
+    // stops at a shadow root, so for a field inside a web component the
+    // focus-verify in onKeydown is what catches an inert host.
     if (element.closest('[inert]')) {
       return false;
     }
@@ -72,12 +95,47 @@
     return style.visibility !== 'hidden' && style.display !== 'none';
   }
 
-  function findSearchField() {
+  function findSearchFieldIn(root) {
     for (const selector of SEARCH_SELECTORS) {
-      for (const candidate of document.querySelectorAll(selector)) {
+      for (const candidate of root.querySelectorAll(selector)) {
         if (isUsable(candidate)) {
           return candidate;
         }
+      }
+    }
+
+    return null;
+  }
+
+  function collectShadowRoots(root, found) {
+    for (const element of root.querySelectorAll('*')) {
+      if (element.shadowRoot) {
+        found.push(element.shadowRoot);
+        collectShadowRoots(element.shadowRoot, found);
+      }
+    }
+
+    return found;
+  }
+
+  // Shadow roots are searched only after the document comes up empty. Searching
+  // them alongside it would let a low-priority match inside a component beat a
+  // high-priority one in the page, and would walk every element on the sites
+  // that already work.
+  function findSearchField() {
+    const documentField = findSearchFieldIn(document);
+
+    if (documentField) {
+      return documentField;
+    }
+
+    // Sites like Reddit keep the real search box inside a web component, where
+    // a document-level query can't reach it. Closed roots stay out of reach.
+    for (const shadowRoot of collectShadowRoots(document, [])) {
+      const field = findSearchFieldIn(shadowRoot);
+
+      if (field) {
+        return field;
       }
     }
 
@@ -89,7 +147,7 @@
       return;
     }
 
-    // The site handled "/" itself (e.g. Reddit, YouTube, GitHub); defer to it.
+    // The site handled "/" itself (e.g. GitHub, npm, MDN); defer to it.
     if (event.defaultPrevented) {
       return;
     }
@@ -98,7 +156,7 @@
       return;
     }
 
-    if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) {
+    if (isEditableTarget(eventOrigin(event)) || isEditableTarget(deepActiveElement())) {
       return;
     }
 
@@ -112,8 +170,10 @@
     field.focus();
 
     // Only claim the keystroke once focus actually landed; if something blocked
-    // it, let "/" type through rather than swallowing it for nothing.
-    if (document.activeElement !== field) {
+    // it, let "/" type through rather than swallowing it for nothing. The root
+    // node is the document for a normal field and the shadow root for one
+    // inside a web component, where document.activeElement reports the host.
+    if (field.getRootNode().activeElement !== field) {
       return;
     }
 
