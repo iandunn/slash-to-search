@@ -1,6 +1,6 @@
 ## Development
 
-There is **no build step and no dependencies** — edit the source and reload.
+There is **no build step and no dependencies** -- edit the source and reload.
 
 1. Edit `src/content.js` (or `manifest.json`).
 2. Go to `chrome://extensions` and click the **reload** icon on the Slash to Search card.
@@ -14,11 +14,11 @@ Tips:
 
 No test runner. The extension is validated by running the real content script against live sites with the Chrome DevTools MCP. Files:
 
-- `test/sites.json` — the sites to check and the expected behavior for each:
-  - `fallback` — our code focuses the search field.
-  - `defer` — the site binds `/` itself; we stand down.
-  - `noop` — no usable search field in the initial DOM (search is an overlay/modal/separate page); `/` is left untouched.
-- `test/harness.js` — helper functions to inject and assert on the active element, with the full procedure documented at the top of the file.
+- `test/sites.json` -- the sites to check and the expected behavior for each:
+  - `fallback` -- our code focuses the search field.
+  - `defer` -- the site binds `/` itself; we stand down.
+  - `noop` -- no usable search field in the initial DOM (search is an overlay/modal/separate page); `/` is left untouched.
+- `test/harness.js` -- helper functions to inject and assert on the active element, with the full procedure documented at the top of the file.
 
 ### Procedure (per site)
 
@@ -29,4 +29,4 @@ No test runner. The extension is validated by running the real content script ag
 
 ### Isolated world vs. main world
 
-Content scripts run in an **isolated world**; MCP `evaluate_script` runs in the page's **main world**. They share the same DOM and event objects, so injecting the script's logic via `evaluate_script` reproduces real behavior — including the `defaultPrevented` defer path. For an end-to-end check of the packaged extension, install it unpacked (above) and press `/` manually on a `defer` site (GitHub) and a `fallback` site (Wikipedia).
+Content scripts run in an **isolated world**; MCP `evaluate_script` runs in the page's **main world**. They share the same DOM and event objects, so injecting the script's logic via `evaluate_script` reproduces real behavior -- including the `defaultPrevented` defer path. For an end-to-end check of the packaged extension, install it unpacked (above) and press `/` manually on a `defer` site (GitHub) and a `fallback` site (Wikipedia).
